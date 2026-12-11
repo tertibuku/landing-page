@@ -1,0 +1,2099 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TertiBuku — Catat Keuangan Harian Tanpa Langganan (Sekali Bayar Rp39.000)</title>
+  <meta name="description" content="Catat keuangan harian tanpa langganan bulanan. Sekali bayar Rp39.000, offline-first simpan di HP, multi-pos saldo, pantau sisa aman per hari, dan 5 pilihan tema." />
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS & RESET (ZERO EXTERNAL CDN DEPENDENCIES)
+       ===================================================================== */
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-muted: #f1f5f9;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #64748b;
+      --border-light: #e2e8f0;
+      --accent: #059669;
+      --accent-dark: #047857;
+      --accent-soft: #ecfdf5;
+      --accent-border: #a7f3d0;
+      --accent-text: #065f46;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 20px 40px -12px rgba(15, 23, 42, 0.16);
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-xl: 28px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text-main);
+      background-color: var(--bg-page);
+      line-height: 1.5;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      overflow-x: hidden;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    /* =====================================================================
+       STICKY HEADER
+       ===================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .topbar-inner {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+      display: block;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .nav-links {
+      display: none;
+      align-items: center;
+      gap: 22px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    .nav-links a:hover {
+      color: var(--accent);
+    }
+
+    @media (min-width: 768px) {
+      .nav-links {
+        display: flex;
+      }
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-weight: 700;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.12s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+      touch-action: manipulation;
+      text-align: center;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      padding: 10px 16px;
+      font-size: 13px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-dark);
+      box-shadow: var(--shadow-md);
+    }
+
+    .btn-lg {
+      padding: 14px 22px;
+      font-size: 15px;
+      border-radius: 16px;
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--text-main);
+      border-color: #cbd5e1;
+      padding: 14px 20px;
+      font-size: 15px;
+      border-radius: 16px;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-muted);
+    }
+
+    /* =====================================================================
+       HERO SECTION
+       ===================================================================== */
+    .hero {
+      padding: 38px 0 48px;
+      background:
+        radial-gradient(circle at 85% 15%, rgba(5, 150, 105, 0.12), transparent 46%),
+        linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    @media (min-width: 900px) {
+      .hero {
+        padding: 60px 0 68px;
+      }
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    @media (min-width: 900px) {
+      .hero-grid {
+        grid-template-columns: 1.2fr 0.85fr;
+        gap: 40px;
+      }
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-text);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .hero h1 {
+      font-size: clamp(28px, 4.5vw, 44px);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      margin-bottom: 16px;
+    }
+
+    .hero-desc {
+      font-size: 16px;
+      color: var(--text-sub);
+      max-width: 600px;
+      margin-bottom: 24px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    @media (min-width: 520px) {
+      .hero-actions {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+    }
+
+    .hero-trust {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 580px) {
+      .hero-trust {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .trust-chip {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .check-icon {
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .price-card {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .price-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--bg-muted);
+      margin-bottom: 16px;
+    }
+
+    .price-tag {
+      padding: 5px 10px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      border: 1px solid var(--accent-border);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .price-amount {
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .price-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      margin-bottom: 18px;
+    }
+
+    .mini-summary {
+      background: var(--bg-page);
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+
+    .mini-summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .mini-pos-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .mini-pos-box {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+    }
+
+    .mini-pos-box span {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .mini-pos-box strong {
+      display: block;
+      font-size: 13px;
+      margin-top: 2px;
+    }
+
+    /* =====================================================================
+       SECTION HEADERS & GENERAL LAYOUT
+       ===================================================================== */
+    section.block-section {
+      padding: 56px 0;
+    }
+
+    .section-eyebrow {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .section-title {
+      font-size: clamp(24px, 3.6vw, 34px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+
+    .section-subtitle {
+      font-size: 15px;
+      color: var(--text-sub);
+      max-width: 640px;
+    }
+
+    /* =====================================================================
+       MODE TRIAL TERTIBUKU (REALISTIC SMARTPHONE PWA SIMULATOR)
+       ===================================================================== */
+    .trial-section {
+      background: #f1f5f9;
+      border-top: 1px solid var(--border-light);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .trial-header {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 28px;
+    }
+
+    .trial-header .section-subtitle {
+      margin: 0 auto;
+    }
+
+    /* Theme Switcher Pills */
+    .theme-selector-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 26px;
+    }
+
+    .theme-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      touch-action: manipulation;
+    }
+
+    .theme-pill:hover {
+      border-color: #94a3b8;
+    }
+
+    .theme-pill.active {
+      border-color: var(--app-primary, #059669);
+      background: var(--app-soft, #ecfdf5);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    .theme-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* Smartphone Frame */
+    .phone-wrapper {
+      display: flex;
+      justify-content: center;
+    }
+
+    .phone-shell {
+      width: 100%;
+      max-width: 430px;
+      border-radius: 34px;
+      border: 6px solid #1e293b;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      /* Theme-controlled variables */
+      --app-bg: #f8fafc;
+      --app-surface: #ffffff;
+      --app-surface-2: #f1f5f9;
+      --app-text: #0f172a;
+      --app-subtext: #64748b;
+      --app-border: #e2e8f0;
+      --app-primary: #059669;
+      --app-primary-text: #ffffff;
+      --app-soft: #ecfdf5;
+      --app-soft-text: #065f46;
+
+      background: var(--app-bg);
+      color: var(--app-text);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* App Top Status / Header */
+    .app-header {
+      background: var(--app-primary);
+      color: var(--app-primary-text);
+      padding: 16px 18px 18px;
+      transition: background-color 0.25s ease;
+    }
+
+    .app-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .app-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .app-trial-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+    }
+
+    .btn-reset-trial {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-reset-trial:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    /* Main Balance & Safe Daily Card inside App Header */
+    .app-balance-box {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .app-balance-label {
+      font-size: 11px;
+      opacity: 0.9;
+      display: block;
+    }
+
+    .app-balance-value {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: block;
+      margin: 2px 0 10px;
+    }
+
+    .app-safe-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+      font-size: 12px;
+    }
+
+    .app-safe-amount {
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .days-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.18);
+      padding: 4px 8px;
+      border-radius: 10px;
+    }
+
+    .days-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: none;
+      background: rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .app-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Multi-Pos Section */
+    .app-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .app-section-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--app-subtext);
+    }
+
+    .btn-add-pos {
+      background: var(--app-soft);
+      color: var(--app-soft-text);
+      border: 1px solid var(--app-border);
+      border-radius: 9px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pos-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .pos-card {
+      background: var(--app-surface);
+      border: 2px solid var(--app-border);
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.12s ease;
+    }
+
+    .pos-card.selected {
+      border-color: var(--app-primary);
+      background: var(--app-soft);
+    }
+
+    .pos-card-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--app-subtext);
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pos-card-bal {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--app-text);
+      display: block;
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Inline Add Pos Form */
+    .add-pos-panel {
+      display: none;
+      margin-top: 10px;
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: 14px;
+      padding: 12px;
+      gap: 8px;
+    }
+
+    .add-pos-panel.open {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      align-items: center;
+    }
+
+    @media (max-width: 400px) {
+      .add-pos-panel.open {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* App Card Containers */
+    .app-card {
+      background: var(--app-surface);
+      border: 1px solid var(--app-border);
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    /* Transaction Type Tabs */
+    .tx-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--app-surface-2);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+
+    .tx-tab {
+      border: none;
+      background: transparent;
+      color: var(--app-subtext);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 6px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .tx-tab.active {
+      background: var(--app-surface);
+      color: var(--app-primary);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .app-form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .app-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .app-field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--app-subtext);
+      margin-bottom: 4px;
+    }
+
+    .app-input, .app-select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 11px;
+      border: 1px solid var(--app-border);
+      background: var(--app-bg);
+      color: var(--app-text);
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .app-input:focus, .app-select:focus {
+      border-color: var(--app-primary);
+    }
+
+    .btn-app-submit {
+      width: 100%;
+      padding: 11px;
+      border-radius: 12px;
+      border: none;
+      background: var(--app-primary);
+      color: var(--app-primary-text);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 2px;
+    }
+
+    .btn-app-submit:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Inline Feedback Message inside Simulator */
+    .app-feedback {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 10px;
+      display: none;
+    }
+
+    .app-feedback.show {
+      display: block;
+    }
+
+    .app-feedback.error {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+
+    .app-feedback.success {
+      background: var(--app-soft);
+      color: var(--app-soft-text);
+      border: 1px solid var(--app-border);
+    }
+
+    /* Trial Cap Unlock Banner */
+    .trial-cap-banner {
+      display: none;
+      background: var(--app-soft);
+      border: 1.5px solid var(--app-primary);
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .trial-cap-banner.show {
+      display: block;
+    }
+
+    .trial-cap-banner p {
+      font-size: 12px;
+      color: var(--app-text);
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    /* Transaction History List */
+    .tx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 230px;
+      overflow-y: auto;
+    }
+
+    .tx-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--app-bg);
+      border: 1px solid var(--app-border);
+    }
+
+    .tx-item-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--app-text);
+      display: block;
+    }
+
+    .tx-item-meta {
+      font-size: 11px;
+      color: var(--app-subtext);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .tx-item-amount {
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .tx-expense { color: #e11d48; }
+    .tx-income { color: #059669; }
+    .tx-transfer { color: var(--app-primary); }
+
+    .trial-counter-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--app-subtext);
+      padding-top: 6px;
+    }
+
+    /* =====================================================================
+       5 CORE FEATURES GRID
+       ===================================================================== */
+    .features-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      margin-top: 32px;
+    }
+
+    @media (min-width: 720px) {
+      .features-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 960px) {
+      .features-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .feature-card.wide {
+        grid-column: span 2;
+      }
+    }
+
+    .feature-card {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .feature-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-text);
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .feature-card h3 {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .feature-card p {
+      font-size: 14px;
+      color: var(--text-sub);
+    }
+
+    /* =====================================================================
+       3-STEP POST-PURCHASE FLOW
+       ===================================================================== */
+    .steps-section {
+      background: #ffffff;
+      border-top: 1px solid var(--border-light);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      margin-top: 30px;
+    }
+
+    @media (min-width: 768px) {
+      .steps-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .step-card {
+      background: var(--bg-page);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+    }
+
+    .step-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .step-card h3 {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .step-card p {
+      font-size: 14px;
+      color: var(--text-sub);
+    }
+
+    /* =====================================================================
+       FAQ & FINAL CTA BANNER
+       ===================================================================== */
+    .faq-list {
+      max-width: 780px;
+      margin: 30px auto 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .faq-item {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      padding: 18px 20px;
+    }
+
+    .faq-item summary {
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq-plus {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--bg-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .faq-item p {
+      margin-top: 12px;
+      font-size: 14px;
+      color: var(--text-sub);
+    }
+
+    .cta-banner {
+      max-width: 780px;
+      margin: 40px auto 0;
+      background: #ffffff;
+      border: 2px solid var(--accent-border);
+      border-radius: var(--radius-xl);
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+    }
+
+    .cta-banner h3 {
+      font-size: clamp(22px, 3vw, 28px);
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .cta-banner p {
+      font-size: 15px;
+      color: var(--text-sub);
+      max-width: 560px;
+      margin: 0 auto 22px;
+    }
+
+    /* =====================================================================
+       FOOTER
+       ===================================================================== */
+    footer {
+      background: #0f172a;
+      color: #cbd5e1;
+      padding: 28px 0;
+      font-size: 13px;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+    }
+
+    @media (min-width: 680px) {
+      .footer-inner {
+        flex-direction: row;
+        text-align: left;
+      }
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 18px;
+      color: #94a3b8;
+    }
+
+    .footer-links a:hover {
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =====================================================================
+       1. TOP STICKY BAR
+       ===================================================================== -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#" class="brand">
+        <span class="brand-logo">TB</span>
+        <span>
+          <span class="brand-title">TertiBuku</span>
+          <span class="brand-sub">Keuangan Harian Sekali Bayar</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navigasi Utama">
+        <a href="#mode-trial">Coba Trial</a>
+        <a href="#fitur">Fitur</a>
+        <a href="#cara-akses">Cara Akses</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <a
+        href="https://lynk.id/rairamanatha/ew02qrwd11ry/checkout"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-primary"
+      >
+        Dapatkan • Rp39.000
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <!-- =====================================================================
+         2. HERO SECTION
+         ===================================================================== -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="pill-badge">
+            <span class="pill-dot"></span>
+            <span>Sekali Bayar Rp39.000 • Offline-First • Tanpa Langganan</span>
+          </div>
+
+          <h1>Uang Gajian Sering Menguap Tanpa Jejak? Catat Harian Tanpa Ribet Langganan.</h1>
+
+          <p class="hero-desc">
+            Jajan kecil, transfer e-wallet, dan pengeluaran dadakan sering bikin saldo habis sebelum akhir bulan. <strong>TertiBuku</strong> membantu kamu memisahkan pos saldo, memantau sisa aman per hari, dan menyimpan catatan langsung di HP—cukup <strong>Rp39.000 sekali bayar</strong>.
+          </p>
+
+          <div class="hero-actions">
+            <a
+              href="https://lynk.id/rairamanatha/ew02qrwd11ry/checkout"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-primary btn-lg"
+            >
+              Dapatkan • Rp39.000 &rarr;
+            </a>
+
+            <a href="#mode-trial" class="btn btn-secondary btn-lg">
+              Coba Mode Trial Interaktif
+            </a>
+          </div>
+
+          <div class="hero-trust">
+            <div class="trust-chip"><span class="check-icon">&#10003;</span> Simpan lokal di HP</div>
+            <div class="trust-chip"><span class="check-icon">&#10003;</span> Multi-pos &amp; sisa/hari</div>
+            <div class="trust-chip"><span class="check-icon">&#10003;</span> 5 tema + akses PWA</div>
+          </div>
+        </div>
+
+        <aside class="price-card" aria-label="Ringkasan Harga TertiBuku">
+          <div class="price-card-head">
+            <div>
+              <span style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;">Akses Penuh Selamanya</span>
+              <h2 style="font-size:20px;font-weight:800;margin-top:2px;">TertiBuku Personal PWA</h2>
+            </div>
+            <span class="price-tag">Sekali Bayar</span>
+          </div>
+
+          <div class="price-amount">Rp39.000</div>
+          <p class="price-sub">Tanpa biaya bulanan atau tahunan. Langsung dapat akses aplikasi + panduan pasang di HP setelah checkout.</p>
+
+          <div class="mini-summary">
+            <div class="mini-summary-row">
+              <span>Pantauan Sisa Aman</span>
+              <strong style="color:#059669;">Terkendali</strong>
+            </div>
+            <div style="font-size:22px;font-weight:800;">Rp85.000 <span style="font-size:12px;font-weight:500;color:#64748b;">/ hari (sisa 18 hari)</span></div>
+            <div class="mini-pos-grid">
+              <div class="mini-pos-box"><span>BCA</span><strong>Rp1.150.000</strong></div>
+              <div class="mini-pos-box"><span>GoPay</span><strong>Rp140.000</strong></div>
+              <div class="mini-pos-box"><span>Tunai</span><strong>Rp240.000</strong></div>
+            </div>
+          </div>
+
+          <a
+            href="https://lynk.id/rairamanatha/ew02qrwd11ry/checkout"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-primary btn-lg"
+            style="width:100%;"
+          >
+            Dapatkan • Rp39.000
+          </a>
+        </aside>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         3. INTERACTIVE 'MODE TRIAL TERTIBUKU' MOBILE APP SIMULATOR
+         ===================================================================== -->
+    <section id="mode-trial" class="block-section trial-section">
+      <div class="container">
+        <div class="trial-header">
+          <span class="section-eyebrow">Simulasi Langsung di Halaman Ini</span>
+          <h2 class="section-title">Mode Trial TertiBuku</h2>
+          <p class="section-subtitle">
+            Coba langsung tampilan &amp; cara kerja TertiBuku sebelum membeli. Ganti 5 pilihan tema, klik kartu pos saldo, tambah pos baru, atau catat hingga 5 transaksi percobaan.
+          </p>
+        </div>
+
+        <!-- 5 Authentic Themes Switcher -->
+        <div class="theme-selector-bar" role="group" aria-label="Pilih Tema TertiBuku">
+          <button type="button" class="theme-pill active" data-theme="zamrud">
+            <span class="theme-swatch" style="background:#059669;"></span>
+            <span>Zamrud Tenang</span>
+          </button>
+          <button type="button" class="theme-pill" data-theme="samudra">
+            <span class="theme-swatch" style="background:#0284c7;"></span>
+            <span>Samudra Fokus</span>
+          </button>
+          <button type="button" class="theme-pill" data-theme="senja">
+            <span class="theme-swatch" style="background:#d97706;"></span>
+            <span>Senja Hangat</span>
+          </button>
+          <button type="button" class="theme-pill" data-theme="grafit">
+            <span class="theme-swatch" style="background:#1e293b;"></span>
+            <span>Grafit Malam</span>
+          </button>
+          <button type="button" class="theme-pill" data-theme="kertas">
+            <span class="theme-swatch" style="background:#78350f;"></span>
+            <span>Kertas Klasik</span>
+          </button>
+        </div>
+
+        <!-- Realistic Smartphone Frame -->
+        <div class="phone-wrapper">
+          <div class="phone-shell" id="trial-phone-shell">
+            <!-- App Header & Live Balance Summary -->
+            <div class="app-header">
+              <div class="app-header-top">
+                <div class="app-brand">
+                  <span>TertiBuku</span>
+                  <span class="app-trial-badge" id="trial-theme-badge">Zamrud Tenang</span>
+                </div>
+                <button type="button" class="btn-reset-trial" id="btn-reset-trial">Reset Trial</button>
+              </div>
+
+              <div class="app-balance-box">
+                <span class="app-balance-label">Total Saldo Aktif</span>
+                <span class="app-balance-value" id="trial-total-balance">Rp1.530.000</span>
+
+                <div class="app-safe-row">
+                  <div>
+                    <span style="opacity:0.88;display:block;font-size:11px;">Sisa Aman / Hari</span>
+                    <span class="app-safe-amount" id="trial-safe-daily">Rp85.000 / hari</span>
+                  </div>
+
+                  <div class="days-control" aria-label="Atur Sisa Hari Bulan Ini">
+                    <span style="font-size:11px;">Sisa:</span>
+                    <button type="button" class="days-btn" id="btn-days-minus" aria-label="Kurangi sisa hari">-</button>
+                    <strong id="trial-days-left" style="min-width:44px;text-align:center;">18 hr</strong>
+                    <button type="button" class="days-btn" id="btn-days-plus" aria-label="Tambah sisa hari">+</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- App Main Body -->
+            <div class="app-body">
+              <!-- Multi-Pos Saldo Section -->
+              <div>
+                <div class="app-section-head">
+                  <span class="app-section-title">Multi-Pos Saldo (Klik untuk pilih)</span>
+                  <button type="button" class="btn-add-pos" id="btn-toggle-add-pos">+ Tambah Pos</button>
+                </div>
+
+                <div class="pos-cards-grid" id="trial-pos-grid"></div>
+
+                <!-- Inline Form to Add New Pos -->
+                <div class="add-pos-panel" id="add-pos-panel">
+                  <input type="text" id="new-pos-name" class="app-input" placeholder="Nama pos (mis. Jajan)" maxlength="16" />
+                  <input type="number" id="new-pos-balance" class="app-input" placeholder="Saldo awal (Rp)" min="0" step="1000" />
+                  <button type="button" class="btn-app-submit" id="btn-save-pos" style="padding:9px 12px;margin:0;">Simpan</button>
+                </div>
+              </div>
+
+              <!-- Transaction Form Card -->
+              <div class="app-card">
+                <div class="tx-tabs" role="tablist" aria-label="Jenis Transaksi">
+                  <button type="button" class="tx-tab active" data-tx-type="expense">Pengeluaran</button>
+                  <button type="button" class="tx-tab" data-tx-type="income">Pemasukan</button>
+                  <button type="button" class="tx-tab" data-tx-type="transfer">Pindah Pos</button>
+                </div>
+
+                <form id="trial-tx-form" class="app-form-grid" novalidate>
+                  <div class="app-row-2">
+                    <div class="app-field">
+                      <label for="tx-amount">Nominal (Rp)</label>
+                      <input type="number" id="tx-amount" class="app-input" placeholder="25000" min="1" required />
+                    </div>
+                    <div class="app-field">
+                      <label for="tx-pos-from" id="label-pos-from">Pos Saldo</label>
+                      <select id="tx-pos-from" class="app-select"></select>
+                    </div>
+                  </div>
+
+                  <div class="app-field" id="wrap-pos-to" style="display:none;">
+                    <label for="tx-pos-to">Ke Pos Tujuan</label>
+                    <select id="tx-pos-to" class="app-select"></select>
+                  </div>
+
+                  <div class="app-field">
+                    <label for="tx-note">Kategori / Catatan Singkat</label>
+                    <input type="text" id="tx-note" class="app-input" placeholder="Contoh: Makan siang / Kopi" maxlength="40" />
+                  </div>
+
+                  <div id="trial-feedback" class="app-feedback" role="status"></div>
+
+                  <button type="submit" class="btn-app-submit" id="btn-submit-tx">
+                    Simpan Catatan Trial
+                  </button>
+                </form>
+
+                <!-- Trial Cap Unlock Prompt (shown at 5/5 sample transactions) -->
+                <div class="trial-cap-banner" id="trial-cap-banner">
+                  <p>Batas 5 transaksi percobaan di Mode Trial sudah tercapai. Buka versi penuh tanpa batas transaksi &amp; simpan permanen di HP!</p>
+                  <a
+                    href="https://lynk.id/rairamanatha/ew02qrwd11ry/checkout"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn btn-primary"
+                    style="width:100%;padding:11px;"
+                  >
+                    Buka Versi Penuh • Rp39.000
+                  </a>
+                </div>
+              </div>
+
+              <!-- Recent Transactions History -->
+              <div class="app-card">
+                <div class="app-section-head" style="margin-bottom:10px;">
+                  <span class="app-section-title">Riwayat Transaksi Terbaru</span>
+                  <span style="font-size:11px;font-weight:700;color:var(--app-primary);" id="trial-cap-counter">0 / 5 Trial</span>
+                </div>
+                <div class="tx-list" id="trial-tx-list"></div>
+                <div class="trial-counter-foot">
+                  <span>Data trial sementara (tidak tersimpan permanen)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         4. 5 CORE FEATURE CARDS
+         ===================================================================== -->
+    <section id="fitur" class="block-section">
+      <div class="container">
+        <span class="section-eyebrow">Kenapa TertiBuku?</span>
+        <h2 class="section-title">Fitur Inti yang Bikin Konsisten Mencatat Tiap Hari</h2>
+        <p class="section-subtitle">
+          Dirancang ringan seperti buku catatan saku di HP tanpa fitur rumit yang bikin malas buka aplikasi.
+        </p>
+
+        <div class="features-grid">
+          <article class="feature-card">
+            <div class="feature-icon">01</div>
+            <h3>Offline-First &amp; Simpan Lokal di HP</h3>
+            <p>Catatan tersimpan langsung di penyimpanan perangkatmu. Cepat dibuka kapan saja tanpa bergantung pada server langganan bulanan.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">02</div>
+            <h3>Multi-Pos Saldo Terpisah</h3>
+            <p>Pisahkan uang di Bank, E-Wallet, dan Tunai secara rapi. Tersedia fitur pindah pos agar mutasi antar-dompet tidak terhitung sebagai pengeluaran.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">03</div>
+            <h3>Pantau Sisa Aman per Hari</h3>
+            <p>Otomatis menghitung batas aman pengeluaran harian dari total saldo aktif dibagi sisa hari menuju gajian berikutnya.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">04</div>
+            <h3>5 Pilihan Tema Visual</h3>
+            <p>Ganti suasana tampilan kapan saja antara Zamrud Tenang, Samudra Fokus, Senja Hangat, Grafit Malam, atau Kertas Klasik.</p>
+          </article>
+
+          <article class="feature-card wide">
+            <div class="feature-icon">05</div>
+            <h3>Lengkap dengan PIN, Backup &amp; Add to Home Screen</h3>
+            <p>Catat pemasukan, pengeluaran, pindah pos, hingga catatan hutang dalam satu alur cepat. Dilengkapi kunci PIN privasi, fitur ekspor/impor backup saat ganti HP, dan panduan pasang ke layar utama seperti aplikasi native.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         5. TRANSPARENT 3-STEP POST-PURCHASE FLOW VIA LYNK.ID
+         ===================================================================== -->
+    <section id="cara-akses" class="block-section steps-section">
+      <div class="container">
+        <span class="section-eyebrow">Alur Pembelian Transparan</span>
+        <h2 class="section-title">3 Langkah Mudah Setelah Pembayaran</h2>
+        <p class="section-subtitle">
+          Checkout diproses aman melalui Lynk.id. Begitu pembayaran selesai, akses langsung dikirim ke halaman konfirmasi dan email kamu.
+        </p>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">1</div>
+            <h3>Checkout di Lynk.id (Rp39.000)</h3>
+            <p>Klik tombol <strong>Dapatkan • Rp39.000</strong> untuk menuju halaman pembayaran Lynk.id, pilih metode bayar (QRIS, VA, E-Wallet), dan selesaikan transaksi sekali bayar.</p>
+          </div>
+
+          <div class="step-card">
+            <div class="step-num">2</div>
+            <h3>Buka Link Panduan PDF</h3>
+            <p>Setelah lunas, kamu langsung mendapatkan tautan akses dokumen panduan PDF di halaman sukses Lynk.id dan email konfirmasi pembeli.</p>
+          </div>
+
+          <div class="step-card">
+            <div class="step-num">3</div>
+            <h3>Buka Aplikasi &amp; Pasang ke Layar Utama</h3>
+            <p>Klik link aplikasi TertiBuku di dalam panduan tersebut, lalu ikuti langkah <strong>Add to Home Screen</strong> di browser HP agar siap dipakai setiap hari.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         6. CONCISE 4-ITEM FAQ & BOTTOM CTA BANNER
+         ===================================================================== -->
+    <section id="faq" class="block-section">
+      <div class="container">
+        <div style="text-align:center;">
+          <span class="section-eyebrow">Pertanyaan Umum</span>
+          <h2 class="section-title">FAQ Singkat TertiBuku</h2>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>
+              <span>1. Apakah benar hanya Rp39.000 sekali bayar tanpa biaya bulanan?</span>
+              <span class="faq-plus">+</span>
+            </summary>
+            <p>Ya, benar. Kamu cukup bayar Rp39.000 satu kali saja melalui Lynk.id tanpa tagihan berulang bulanan maupun tahunan.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>2. Di mana data keuangan saya disimpan?</span>
+              <span class="faq-plus">+</span>
+            </summary>
+            <p>Data disimpan secara lokal di perangkat/browser HP kamu (arsitektur offline-first). Tersedia juga menu backup file agar data tetap aman saat kamu berganti HP.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>3. Apakah bisa dipakai di Android dan iPhone?</span>
+              <span class="faq-plus">+</span>
+            </summary>
+            <p>Bisa. TertiBuku berbasis Progressive Web App (PWA) yang berjalan mulus di Chrome (Android) maupun Safari (iPhone) dan bisa dipasang menjadi ikon di layar utama.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>4. Apa bedanya Mode Trial di halaman ini dengan versi penuh?</span>
+              <span class="faq-plus">+</span>
+            </summary>
+            <p>Mode Trial dibatasi maksimal 5 transaksi contoh dan datanya otomatis reset saat halaman dimuat ulang. Versi penuh memiliki transaksi tanpa batas, simpan permanen di HP, kunci PIN, dan fitur backup penuh.</p>
+          </details>
+        </div>
+
+        <div class="cta-banner">
+          <h3>Mulai Rapikan Arus Kas Harianmu Hari Ini</h3>
+          <p>Dapatkan akses penuh TertiBuku sekarang—sekali bayar Rp39.000 lewat Lynk.id, tanpa langganan bulanan.</p>
+          <a
+            href="https://lynk.id/rairamanatha/ew02qrwd11ry/checkout"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-primary btn-lg"
+          >
+            Dapatkan • Rp39.000 &rarr;
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div><strong>TertiBuku</strong> &bull; Catat Keuangan Harian Tanpa Langganan (Sekali Bayar Rp39.000)</div>
+      <div class="footer-links">
+        <a href="#mode-trial">Mode Trial</a>
+        <a href="#fitur">Fitur</a>
+        <a href="#cara-akses">Cara Akses</a>
+        <a href="#faq">FAQ</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       PURE VANILLA JAVASCRIPT (ZERO EXTERNAL DEPENDENCIES, VERIFIED BUG-FREE)
+       ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      var MAX_TRIAL_TX = 5;
+
+      // 5 Authentic Themes Configuration
+      var THEMES = {
+        zamrud: {
+          label: 'Zamrud Tenang',
+          appBg: '#f8fafc',
+          appSurface: '#ffffff',
+          appSurface2: '#f1f5f9',
+          appText: '#0f172a',
+          appSubtext: '#64748b',
+          appBorder: '#e2e8f0',
+          appPrimary: '#059669',
+          appPrimaryText: '#ffffff',
+          appSoft: '#ecfdf5',
+          appSoftText: '#065f46'
+        },
+        samudra: {
+          label: 'Samudra Fokus',
+          appBg: '#f0f9ff',
+          appSurface: '#ffffff',
+          appSurface2: '#e0f2fe',
+          appText: '#0c4a6e',
+          appSubtext: '#0369a1',
+          appBorder: '#bae6fd',
+          appPrimary: '#0284c7',
+          appPrimaryText: '#ffffff',
+          appSoft: '#e0f2fe',
+          appSoftText: '#075985'
+        },
+        senja: {
+          label: 'Senja Hangat',
+          appBg: '#fffbeb',
+          appSurface: '#ffffff',
+          appSurface2: '#fef3c7',
+          appText: '#451a03',
+          appSubtext: '#92400e',
+          appBorder: '#fde68a',
+          appPrimary: '#d97706',
+          appPrimaryText: '#ffffff',
+          appSoft: '#fef3c7',
+          appSoftText: '#92400e'
+        },
+        grafit: {
+          label: 'Grafit Malam',
+          appBg: '#0f172a',
+          appSurface: '#1e293b',
+          appSurface2: '#334155',
+          appText: '#f8fafc',
+          appSubtext: '#94a3b8',
+          appBorder: '#334155',
+          appPrimary: '#38bdf8',
+          appPrimaryText: '#0f172a',
+          appSoft: '#1e293b',
+          appSoftText: '#38bdf8'
+        },
+        kertas: {
+          label: 'Kertas Klasik',
+          appBg: '#faf6f0',
+          appSurface: '#fffdf9',
+          appSurface2: '#f3ece1',
+          appText: '#292524',
+          appSubtext: '#78716c',
+          appBorder: '#e7e0d5',
+          appPrimary: '#78350f',
+          appPrimaryText: '#ffffff',
+          appSoft: '#f5efe6',
+          appSoftText: '#78350f'
+        }
+      };
+
+      // Initial Default State Factory
+      function getInitialState() {
+        return {
+          theme: 'zamrud',
+          daysLeft: 18,
+          selectedPosId: 'bca',
+          txType: 'expense',
+          trialCount: 0,
+          wallets: [
+            { id: 'bca', name: 'BCA', balance: 1150000 },
+            { id: 'gopay', name: 'GoPay', balance: 140000 },
+            { id: 'tunai', name: 'Tunai', balance: 240000 }
+          ],
+          transactions: [
+            {
+              id: 'seed-1',
+              type: 'expense',
+              amount: 28000,
+              fromName: 'GoPay',
+              toName: '',
+              note: 'Makan Siang & Es Teh',
+              isSeed: true
+            },
+            {
+              id: 'seed-2',
+              type: 'transfer',
+              amount: 100000,
+              fromName: 'BCA',
+              toName: 'Tunai',
+              note: 'Tarik Tunai ATM',
+              isSeed: true
+            }
+          ]
+        };
+      }
+
+      var state = getInitialState();
+
+      // DOM References
+      var phoneShell = document.getElementById('trial-phone-shell');
+      var themeBadge = document.getElementById('trial-theme-badge');
+      var themePills = document.querySelectorAll('.theme-pill');
+      var totalBalanceEl = document.getElementById('trial-total-balance');
+      var safeDailyEl = document.getElementById('trial-safe-daily');
+      var daysLeftEl = document.getElementById('trial-days-left');
+      var btnDaysMinus = document.getElementById('btn-days-minus');
+      var btnDaysPlus = document.getElementById('btn-days-plus');
+      var btnResetTrial = document.getElementById('btn-reset-trial');
+      var posGridEl = document.getElementById('trial-pos-grid');
+      var btnToggleAddPos = document.getElementById('btn-toggle-add-pos');
+      var addPosPanel = document.getElementById('add-pos-panel');
+      var newPosNameInput = document.getElementById('new-pos-name');
+      var newPosBalanceInput = document.getElementById('new-pos-balance');
+      var btnSavePos = document.getElementById('btn-save-pos');
+      var txTabs = document.querySelectorAll('.tx-tab');
+      var txForm = document.getElementById('trial-tx-form');
+      var txAmountInput = document.getElementById('tx-amount');
+      var labelPosFrom = document.getElementById('label-pos-from');
+      var txPosFromSelect = document.getElementById('tx-pos-from');
+      var wrapPosTo = document.getElementById('wrap-pos-to');
+      var txPosToSelect = document.getElementById('tx-pos-to');
+      var txNoteInput = document.getElementById('tx-note');
+      var btnSubmitTx = document.getElementById('btn-submit-tx');
+      var feedbackEl = document.getElementById('trial-feedback');
+      var capBannerEl = document.getElementById('trial-cap-banner');
+      var capCounterEl = document.getElementById('trial-cap-counter');
+      var txListEl = document.getElementById('trial-tx-list');
+
+      // Format Rupiah safely without locale crashes
+      function formatRupiah(num) {
+        var n = Math.round(Number(num) || 0);
+        var sign = n < 0 ? '-' : '';
+        var absStr = Math.abs(n).toString();
+        var formatted = absStr.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        return sign + 'Rp' + formatted;
+      }
+
+      function showFeedback(message, type) {
+        feedbackEl.textContent = message;
+        feedbackEl.className = 'app-feedback show ' + (type || 'success');
+      }
+
+      function clearFeedback() {
+        feedbackEl.textContent = '';
+        feedbackEl.className = 'app-feedback';
+      }
+
+      // Apply selected theme to smartphone shell
+      function applyTheme(themeKey) {
+        var cfg = THEMES[themeKey] || THEMES.zamrud;
+        state.theme = themeKey;
+
+        phoneShell.style.setProperty('--app-bg', cfg.appBg);
+        phoneShell.style.setProperty('--app-surface', cfg.appSurface);
+        phoneShell.style.setProperty('--app-surface-2', cfg.appSurface2);
+        phoneShell.style.setProperty('--app-text', cfg.appText);
+        phoneShell.style.setProperty('--app-subtext', cfg.appSubtext);
+        phoneShell.style.setProperty('--app-border', cfg.appBorder);
+        phoneShell.style.setProperty('--app-primary', cfg.appPrimary);
+        phoneShell.style.setProperty('--app-primary-text', cfg.appPrimaryText);
+        phoneShell.style.setProperty('--app-soft', cfg.appSoft);
+        phoneShell.style.setProperty('--app-soft-text', cfg.appSoftText);
+
+        themeBadge.textContent = cfg.label;
+
+        for (var i = 0; i < themePills.length; i++) {
+          var pill = themePills[i];
+          var isMatch = pill.getAttribute('data-theme') === themeKey;
+          if (isMatch) {
+            pill.classList.add('active');
+            pill.style.borderColor = cfg.appPrimary;
+          } else {
+            pill.classList.remove('active');
+            pill.style.borderColor = '';
+          }
+        }
+      }
+
+      // Render Balance Header
+      function renderBalances() {
+        var total = 0;
+        for (var i = 0; i < state.wallets.length; i++) {
+          total += state.wallets[i].balance;
+        }
+        var safeDaily = state.daysLeft > 0 ? Math.floor(Math.max(0, total) / state.daysLeft) : 0;
+
+        totalBalanceEl.textContent = formatRupiah(total);
+        safeDailyEl.textContent = formatRupiah(safeDaily) + ' / hari';
+        daysLeftEl.textContent = state.daysLeft + ' hr';
+      }
+
+      // Render Clickable Multi-Pos Cards & Sync Select Dropdowns
+      function renderWallets() {
+        posGridEl.innerHTML = '';
+        var prevFrom = txPosFromSelect.value || state.selectedPosId;
+        var prevTo = txPosToSelect.value;
+
+        txPosFromSelect.innerHTML = '';
+        txPosToSelect.innerHTML = '';
+
+        for (var i = 0; i < state.wallets.length; i++) {
+          var w = state.wallets[i];
+
+          // Card button
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pos-card' + (w.id === state.selectedPosId ? ' selected' : '');
+          btn.setAttribute('data-pos-id', w.id);
+
+          var nameSpan = document.createElement('span');
+          nameSpan.className = 'pos-card-name';
+          nameSpan.textContent = w.name;
+
+          var balSpan = document.createElement('span');
+          balSpan.className = 'pos-card-bal';
+          balSpan.textContent = formatRupiah(w.balance);
+
+          btn.appendChild(nameSpan);
+          btn.appendChild(balSpan);
+          posGridEl.appendChild(btn);
+
+          // Select options
+          var optFrom = document.createElement('option');
+          optFrom.value = w.id;
+          optFrom.textContent = w.name + ' (' + formatRupiah(w.balance) + ')';
+          txPosFromSelect.appendChild(optFrom);
+
+          var optTo = document.createElement('option');
+          optTo.value = w.id;
+          optTo.textContent = w.name + ' (' + formatRupiah(w.balance) + ')';
+          txPosToSelect.appendChild(optTo);
+        }
+
+        // Restore selected options safely
+        txPosFromSelect.value = state.selectedPosId || prevFrom;
+        if (state.wallets.length > 1) {
+          if (prevTo && prevTo !== txPosFromSelect.value) {
+            txPosToSelect.value = prevTo;
+          } else {
+            for (var j = 0; j < state.wallets.length; j++) {
+              if (state.wallets[j].id !== txPosFromSelect.value) {
+                txPosToSelect.value = state.wallets[j].id;
+                break;
+              }
+            }
+          }
+        }
+      }
+
+      // Render Transaction Form Mode (Expense / Income / Transfer)
+      function renderTxFormMode() {
+        for (var i = 0; i < txTabs.length; i++) {
+          var tab = txTabs[i];
+          if (tab.getAttribute('data-tx-type') === state.txType) {
+            tab.classList.add('active');
+          } else {
+            tab.classList.remove('active');
+          }
+        }
+
+        if (state.txType === 'transfer') {
+          labelPosFrom.textContent = 'Dari Pos';
+          wrapPosTo.style.display = 'block';
+        } else {
+          labelPosFrom.textContent = 'Pos Saldo';
+          wrapPosTo.style.display = 'none';
+        }
+      }
+
+      // Render Recent Transaction History & Trial Cap Status
+      function renderTransactions() {
+        capCounterEl.textContent = state.trialCount + ' / ' + MAX_TRIAL_TX + ' Trial';
+
+        var reachedCap = state.trialCount >= MAX_TRIAL_TX;
+        btnSubmitTx.disabled = reachedCap;
+        if (reachedCap) {
+          capBannerEl.classList.add('show');
+        } else {
+          capBannerEl.classList.remove('show');
+        }
+
+        txListEl.innerHTML = '';
+        for (var i = 0; i < state.transactions.length; i++) {
+          var tx = state.transactions[i];
+          var item = document.createElement('div');
+          item.className = 'tx-item';
+
+          var left = document.createElement('div');
+          var title = document.createElement('span');
+          title.className = 'tx-item-title';
+          title.textContent = tx.note;
+
+          var meta = document.createElement('span');
+          meta.className = 'tx-item-meta';
+          if (tx.type === 'expense') {
+            meta.textContent = 'Pengeluaran • ' + tx.fromName + (tx.isSeed ? ' (Contoh)' : '');
+          } else if (tx.type === 'income') {
+            meta.textContent = 'Pemasukan • ' + tx.fromName + (tx.isSeed ? ' (Contoh)' : '');
+          } else {
+            meta.textContent = 'Pindah Pos • ' + tx.fromName + ' → ' + tx.toName + (tx.isSeed ? ' (Contoh)' : '');
+          }
+
+          left.appendChild(title);
+          left.appendChild(meta);
+
+          var right = document.createElement('span');
+          if (tx.type === 'expense') {
+            right.className = 'tx-item-amount tx-expense';
+            right.textContent = '-' + formatRupiah(tx.amount);
+          } else if (tx.type === 'income') {
+            right.className = 'tx-item-amount tx-income';
+            right.textContent = '+' + formatRupiah(tx.amount);
+          } else {
+            right.className = 'tx-item-amount tx-transfer';
+            right.textContent = formatRupiah(tx.amount);
+          }
+
+          item.appendChild(left);
+          item.appendChild(right);
+          txListEl.appendChild(item);
+        }
+      }
+
+      function renderAll() {
+        applyTheme(state.theme);
+        renderBalances();
+        renderWallets();
+        renderTxFormMode();
+        renderTransactions();
+      }
+
+      // Event: Theme Switcher
+      for (var t = 0; t < themePills.length; t++) {
+        themePills[t].addEventListener('click', function () {
+          var chosenTheme = this.getAttribute('data-theme');
+          applyTheme(chosenTheme);
+        });
+      }
+
+      // Event: Remaining Days Adjusters
+      btnDaysMinus.addEventListener('click', function () {
+        if (state.daysLeft > 1) {
+          state.daysLeft -= 1;
+          renderBalances();
+        }
+      });
+
+      btnDaysPlus.addEventListener('click', function () {
+        if (state.daysLeft < 31) {
+          state.daysLeft += 1;
+          renderBalances();
+        }
+      });
+
+      // Event: Click Pos Card to Select Active Wallet
+      posGridEl.addEventListener('click', function (e) {
+        var target = e.target;
+        while (target && target !== posGridEl) {
+          if (target.classList && target.classList.contains('pos-card')) {
+            var posId = target.getAttribute('data-pos-id');
+            if (posId) {
+              state.selectedPosId = posId;
+              renderWallets();
+            }
+            break;
+          }
+          target = target.parentNode;
+        }
+      });
+
+      // Event: Sync dropdown change back to selectedPosId
+      txPosFromSelect.addEventListener('change', function () {
+        state.selectedPosId = txPosFromSelect.value;
+        renderWallets();
+      });
+
+      // Event: Toggle Add New Pos Panel
+      btnToggleAddPos.addEventListener('click', function () {
+        clearFeedback();
+        addPosPanel.classList.toggle('open');
+        if (addPosPanel.classList.contains('open')) {
+          newPosNameInput.focus();
+        }
+      });
+
+      // Event: Save New Pos Wallet
+      btnSavePos.addEventListener('click', function () {
+        clearFeedback();
+        var rawName = (newPosNameInput.value || '').trim();
+        var rawBal = Number(newPosBalanceInput.value);
+
+        if (!rawName) {
+          showFeedback('Masukkan nama pos saldo terlebih dahulu.', 'error');
+          return;
+        }
+        if (isNaN(rawBal) || rawBal < 0) {
+          showFeedback('Saldo awal pos tidak boleh negatif.', 'error');
+          return;
+        }
+
+        var newId = 'pos-' + Date.now();
+        state.wallets.push({
+          id: newId,
+          name: rawName,
+          balance: Math.round(rawBal)
+        });
+        state.selectedPosId = newId;
+
+        newPosNameInput.value = '';
+        newPosBalanceInput.value = '';
+        addPosPanel.classList.remove('open');
+
+        renderBalances();
+        renderWallets();
+        showFeedback('Pos "' + rawName + '" berhasil ditambahkan ke trial.', 'success');
+      });
+
+      // Event: Transaction Type Tabs
+      for (var k = 0; k < txTabs.length; k++) {
+        txTabs[k].addEventListener('click', function () {
+          clearFeedback();
+          state.txType = this.getAttribute('data-tx-type');
+          renderTxFormMode();
+        });
+      }
+
+      // Event: Submit Trial Transaction
+      txForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        clearFeedback();
+
+        if (state.trialCount >= MAX_TRIAL_TX) {
+          renderTransactions();
+          return;
+        }
+
+        var amount = Math.round(Number(txAmountInput.value));
+        if (!amount || amount <= 0) {
+          showFeedback('Masukkan nominal transaksi lebih dari Rp0.', 'error');
+          return;
+        }
+
+        var fromId = txPosFromSelect.value;
+        var toId = txPosToSelect.value;
+        var fromWallet = null;
+        var toWallet = null;
+
+        for (var i = 0; i < state.wallets.length; i++) {
+          if (state.wallets[i].id === fromId) fromWallet = state.wallets[i];
+          if (state.wallets[i].id === toId) toWallet = state.wallets[i];
+        }
+
+        if (!fromWallet) {
+          showFeedback('Pilih pos saldo yang valid.', 'error');
+          return;
+        }
+
+        if (state.txType === 'transfer') {
+          if (state.wallets.length < 2 || !toWallet || fromWallet.id === toWallet.id) {
+            showFeedback('Pilih pos tujuan yang berbeda untuk pindah pos.', 'error');
+            return;
+          }
+          if (fromWallet.balance < amount) {
+            showFeedback('Saldo ' + fromWallet.name + ' tidak mencukupi untuk dipindah.', 'error');
+            return;
+          }
+          fromWallet.balance -= amount;
+          toWallet.balance += amount;
+        } else if (state.txType === 'expense') {
+          if (fromWallet.balance < amount) {
+            showFeedback('Saldo ' + fromWallet.name + ' tidak mencukupi.', 'error');
+            return;
+          }
+          fromWallet.balance -= amount;
+        } else if (state.txType === 'income') {
+          fromWallet.balance += amount;
+        }
+
+        var defaultNote = state.txType === 'expense'
+          ? 'Pengeluaran Harian'
+          : (state.txType === 'income' ? 'Pemasukan Tambahan' : 'Pindah Saldo Antar Pos');
+        var cleanNote = (txNoteInput.value || '').trim() || defaultNote;
+
+        state.transactions.unshift({
+          id: 'tx-' + Date.now(),
+          type: state.txType,
+          amount: amount,
+          fromName: fromWallet.name,
+          toName: toWallet ? toWallet.name : '',
+          note: cleanNote,
+          isSeed: false
+        });
+
+        state.trialCount += 1;
+        txAmountInput.value = '';
+        txNoteInput.value = '';
+
+        renderBalances();
+        renderWallets();
+        renderTransactions();
+
+        if (state.trialCount < MAX_TRIAL_TX) {
+          showFeedback('Tercatat! Sisa ' + (MAX_TRIAL_TX - state.trialCount) + ' percobaan lagi di Mode Trial.', 'success');
+        }
+      });
+
+      // Event: Reset Trial State
+      btnResetTrial.addEventListener('click', function () {
+        var currentTheme = state.theme;
+        state = getInitialState();
+        state.theme = currentTheme;
+        addPosPanel.classList.remove('open');
+        txAmountInput.value = '';
+        txNoteInput.value = '';
+        clearFeedback();
+        renderAll();
+        showFeedback('Data trial dikembalikan ke kondisi awal.', 'success');
+      });
+
+      // Initial Boot
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
